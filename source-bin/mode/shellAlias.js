@@ -322,6 +322,12 @@ const SHELL_ALIAS_MAP = {
   'DVP': _A('docker-volume-prune'),
   'DVPF': _A('docker-volume-prune-force'),
 
+  'docker-builder-prune': _A('DK', 'builder', 'prune'),
+  'docker-builder-prune-force': _A('DK', 'builder', 'prune', '--force'),
+
+  'DBP': _A('docker-builder-prune'),
+  'DBPF': _A('docker-builder-prune-force'),
+
   'docker-system-df': _A('DK', 'system', 'df'),
   'docker-system-info': _A('DK', 'system', 'info'),
   'docker-system-prune': _A('DK', 'system', 'prune'),
@@ -357,15 +363,20 @@ const SHELL_ALIAS_MAP = {
   'quick-dd-random': ($1 = '100') => [ 'dd', 'bs=1048576', `count=${$1}`, 'if=/dev/urandom', `of=./RANDOM-${$1}MiB` ], // $1=size-in-MiB-default-to-100
   'quick-shutdown': 'sudo shutdown 0',
   'quick-reboot': 'sudo reboot',
-  'quick-df': 'df -h',
-  'quick-df-current': 'df -h .',
+  'quick-df': 'df -hT -x tmpfs -x devtmpfs -x efivarfs -x efivarfs',
+  'quick-df-current': 'df -hT .',
   'quick-du': 'sudo du -hd1',
+  'quick-du-mb-sorted': [ 'bash', '-c', 'sudo du -md1 | sort -rn' ],
   'quick-ssh-key-md5-list': [ 'ssh-keygen', '-E', 'md5', '-lf', expandHome('~/.ssh/authorized_keys') ],
   'quick-ssh-keygen': (
-    $1 = `KEY_${getUTCDateTag()}_4096`, // TZ=UTC0 date +%Y%m%d
+    $1 = `KEY_${getUTCDateTag()}_p384`, // TZ=UTC0 date +%Y%m%d
     $2 = `${$1}@${hostname() || 'unknown-host'}`
   ) => _E(
-    [ 'ssh-keygen', '-t', 'rsa', '-b', '4096', '-N', '', '-f', `./${$1}.pri`, '-C', $2 ],
+    // [ 'ssh-keygen', '-t', 'ecdsa', '-b', '521', '-N', '', '-f', `./${$1}.pri`, '-C', $2 ], // ~256-bit Security
+    [ 'ssh-keygen', '-t', 'ecdsa', '-b', '384', '-N', '', '-f', `./${$1}.pri`, '-C', $2 ], // ~192-bit Security
+    // [ 'ssh-keygen', '-t', 'rsa', '-b', '4096', '-N', '', '-f', `./${$1}.pri`, '-C', $2 ], // ~140-bit Security
+    // [ 'ssh-keygen', '-t', 'ed25519', '-N', '', '-f', `./${$1}.pri`, '-C', $2 ], // ~128-bit Security
+    // [ 'ssh-keygen', '-t', 'rsa', '-b', '2048', '-N', '', '-f', `./${$1}.pri`, '-C', $2 ], // ~112-bit Security
     [ 'mv', `./${$1}.pri.pub`, `./${$1}.pub` ]
   ),
   'quick-list-listen-socket': 'sudo ss -tulnp', // command from `iproute2`, use `sudo` to get full pid info
@@ -403,6 +414,7 @@ const SHELL_ALIAS_MAP = {
   'QDF': _A('quick-df'),
   'QDFC': _A('quick-df-current'),
   'QDU': _A('quick-du'),
+  'QDUS': _A('quick-du-mb-sorted'),
   'QSKML': _A('quick-ssh-key-md5-list'),
   'QSKG': _A('quick-ssh-keygen'),
   'QLLS': _A('quick-list-listen-socket'),
