@@ -112,10 +112,10 @@ const verifyOutputBin = async ({
   cwd = fromOutput(),
   versionArgList = [ '--version' ], // DEFAULT: request version
   packageJSON: { name, version, bin },
-  pathExe = process.execPath, // allow set to '' to skip, or use other non-node executable
-  matchStringList = [ name, version ] // DEFAULT: expect output with full package name & version
+  pathBin = getFirstBinPath({ bin }), // support bin.js & bin.sh
+  pathExe = pathBin.endsWith('.sh') ? 'bash' : process.execPath, // allow set to '' to skip, or use other non-node executable
+  matchStringList = pathBin.endsWith('.sh') ? [ version ] : [ name, version ] // DEFAULT: bin.js: expect output with full package name & version; bin.sh: expect output with version
 }) => {
-  const pathBin = getFirstBinPath({ bin })
   kitLogger.padLog(`verify output bin working: "${pathBin}"`)
   const outputBinTest = String(await runStdout([ pathExe, pathBin, ...versionArgList ].filter(Boolean), { cwd }))
   kitLogger.log(`bin test output: ${outputBinTest}`)
